@@ -1,0 +1,35 @@
+--- a/server/msync.c
++++ b/server/msync.c
+@@ -685,10 +685,11 @@
+     if (entry >= shm_addrs_size)
+     {
+         int new_size = max(shm_addrs_size * 2, entry + 1);
++        void **new_addrs;
+ 
+-        if (!(shm_addrs = realloc( shm_addrs, new_size * sizeof(shm_addrs[0]) )))
+-            fprintf( stderr, "msync: couldn't expand shm_addrs array to size %d\n", entry + 1 );
+-
++        if (!(new_addrs = realloc( shm_addrs, new_size * sizeof(shm_addrs[0]) )))
++            fatal_error( "msync: couldn't expand shm_addrs array to size %d\n", entry + 1 );
++        shm_addrs = new_addrs;
+         memset( shm_addrs + shm_addrs_size, 0, (new_size - shm_addrs_size) * sizeof(shm_addrs[0]) );
+ 
+         shm_addrs_size = new_size;
+@@ -697,12 +698,14 @@
+     if (!shm_addrs[entry])
+     {
+         kern_return_t kr;
+-        mach_vm_address_t address;
++        /* VM_FLAGS_ANYWHERE searches upward from the hint */
++        mach_vm_address_t address = 0;
+ 
+         kr = mach_vm_map( mach_task_self(), (mach_vm_address_t *)&address, (mach_vm_size_t)pagesize, 0, VM_FLAGS_ANYWHERE,
+                           MACH_PORT_NULL, 0, FALSE, VM_PROT_DEFAULT, VM_PROT_DEFAULT, VM_INHERIT_SHARE );
+-        MACH_CHECK_ERROR( kr, "mach_vm_map" );
+-        memset( (void *)address, 0, pagesize );
++        if (kr != KERN_SUCCESS)
++            fatal_error( "msync: mach_vm_map of shm page %d failed with %d: %s\n", entry, kr, mach_error_string( kr ) );
++        /* new pages come zero-filled */
+ 
+         if (debug_level)
+             fprintf( stderr, "msync: Mapping page %d at %llu.\n", entry, address );

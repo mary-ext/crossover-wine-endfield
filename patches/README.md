@@ -71,6 +71,9 @@ Applied to CrossOver's Wine 11.0 source, in the following order:
 - `0014-winemac-skip-the-activation-display-resync-when-nothing-changed.patch`:
   - Skips the `DISPLAYS_CHANGED` event winemac sends on activation when the online displays, bounds and modes match the last activation resync. win32u answers that event by re-reading every display, mode, EDID and GPU and rewriting the display registry keys on the message thread, which hitches each switch back to a game.
   - Records the state only on activation: a process that doesn't own the desktop window ignores the other display events, so a change seen only through them still triggers a resync at the next activation.
+- `0015-msync-server-map-shared-pages-from-a-zero-address-hint.patch`:
+  - `get_shm` passed an uninitialized address hint to `mach_vm_map(VM_FLAGS_ANYWHERE)`. A hint with no room above it failed the map, and the server then wrote to that address and crashed, leaving the game on a black window. The hint is now 0.
+  - A failed map or `shm_addrs` grow ends the server with a message instead of crashing. The `memset` of new pages is dropped; they come zero-filled.
 
 ## MoltenVK
 
