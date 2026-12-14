@@ -1,5 +1,8 @@
 # crossover-wine-endfield
 
+> [!NOTE]  
+> This repository is archived and no longer maintained. Arknights: Endfield is [officially coming to the Mac App Store](https://x.com/AKEndfield/status/2132422855371469113).
+
 Patched Wine modules and MoltenVK for running Arknights: Endfield in CrossOver on Apple Silicon.
 
 Forked from [stoicswe/Endfield_FineWine](https://github.com/stoicswe/Endfield_FineWine).
